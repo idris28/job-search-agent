@@ -35,6 +35,7 @@ const A = {
   "add-go": () => { if (S.reading) return toast("A picture is being read. Wait for it to finish", true); const text = $("#addtext").value.trim(); if (!text) return toast("Paste the post text first", true);
     $("#adddlg").close(); startTask({ action: "add", text, url: $("#addurl").value.trim() }); $("#addtext").value = ""; $("#addurl").value = ""; },
   resume: () => $("#resumefile").click(),
+  "cv-file": () => $("#cvfile").click(),
   "draft-all": () => { const l = ids(r => !r.has_draft && !isGeneral(r)).slice(0, 10).concat(ids(r => !r.has_draft && isGeneral(r))); l.length ? startTask({ action: "email", job_ids: l }) : toast("Every shortlisted job already has a draft"); },
   "contacts-all": () => { const l = ids(r => !r.contact_email).slice(0, 10); l.length ? startTask({ action: "contacts", job_ids: l }) : toast("Every shortlisted job already has an address"); },
   "gmail-all": () => { const l = ids(ready); l.length ? startTask({ action: "gmail-drafts", job_ids: l }) : toast(NOT_READY); },
@@ -213,6 +214,9 @@ document.addEventListener("change", e => {
   if (id === "setstatus" && el.value) change("/api/status", { job_id: S.sel, status: el.value });
   if (id === "tplcountry") { S.tplCountry = el.value; return renderPage(); }
   if (id === "addpicfile" && el.files.length) { readPictures(el.files); el.value = ""; return; }
+  if (id === "cvfile" && el.files[0]) { const f = el.files[0]; el.value = "";
+    return api("/api/cv-file", undefined, { body: f, headers: { "X-Filename": encodeURIComponent(f.name) } })
+      .then(r => { toast(r.message); S.settings = null; S.cfg = null; loadPage(); }).catch(fail); }
   if (id === "resumefile" && el.files[0]) { const f = el.files[0];
     startTask({ action: "profile", raw: { body: f, headers: { "X-Filename": encodeURIComponent(f.name) } } }); el.value = ""; }
 });

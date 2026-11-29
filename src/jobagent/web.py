@@ -8,6 +8,7 @@ output the page shows live. Only one such task runs at a time.
 from __future__ import annotations
 
 import json
+import re
 import os
 import secrets
 import subprocess
@@ -164,6 +165,7 @@ def _template_info(file: str) -> dict:
     return {"file": file, "found": found, "text": p.read_text(encoding="utf-8") if found else ""}
 
 
+CV_FOLDER = "cv"  # where a CV chosen on the page is kept, in the folder the page runs from
 COUNTRY_NAMES = ("UAE", "Saudi Arabia", "Qatar", "India")  # the countries the search knows by name
 
 # The page is app.html with its stylesheet and scripts beside it. Only these names are served,
@@ -479,6 +481,28 @@ def serve(settings, cfg, port: int = 8765, *, config_path: str | None = None,
         if not text:
             raise ActionError("No text was found in that picture. Try a clearer screenshot.")
         return {"text": text[:20000], "message": "Text read from the picture"}
+
+    def choose_cv(filename: str, data: bytes) -> dict:
+        """Keep the CV the person chose in the cv folder and make it the one emails carry. The
+        file keeps its own name, which is the name a recruiter sees on the attachment."""
+        name = Path(filename).name.strip()
+        suffix = Path(name).suffix.lower()
+        if suffix not in (".pdf", ".docx", ".doc"):
+            raise ActionError("Choose a PDF or a Word file.")
+        if not data:
+            raise ActionError("That file is empty.")
+        if suffix == ".pdf" and not data.startswith(b"%PDF"):
+            raise ActionError("That file is not a real PDF. Save your CV as a PDF and choose it again.")
+        name = re.sub(r"[^A-Za-z0-9._ ()-]+", "_", name).strip(" .") or f"CV{suffix}"
+        folder = Path(CV_FOLDER).resolve()
+        folder.mkdir(exist_ok=True)
+        file = folder / name
+        file.write_bytes(data)
+        try:
+            write_settings(settings_file(), {"outreach.resume_path": str(file)})
+        except ConfigError as e:
+            raise ActionError(str(e)) from e
+        return {"message": f"Emails will carry {name}.", "path": str(file)}
 
     def import_resume(filename: str, data: bytes) -> dict:
         suffix = Path(filename).suffix.lower()
@@ -798,6 +822,12 @@ def serve(settings, cfg, port: int = 8765, *, config_path: str | None = None,
                 except ValueError:
                     body = {}
                 self._answer(lambda: read_pictures(body if isinstance(body, dict) else {}))
+                return
+            if path == "/api/cv-file":
+                from urllib.parse import unquote
+
+                self._answer(lambda: choose_cv(unquote(self.headers.get("X-Filename") or ""), raw))
+                feed.data_changed()
                 return
             if path == "/api/profile":
                 self._answer(lambda: {"task": import_resume(self.headers.get("X-Filename") or "", raw)})

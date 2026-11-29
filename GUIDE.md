@@ -250,7 +250,7 @@ commands here too.
 | `outreach.phone`, `outreach.current_salary`, `outreach.expected_salary` | Your phone and salary figures (none). They are only shown in a job's panel, with a Copy button, for pasting into a site's application form; the program sends them nowhere. On the website: Settings, **Search and limits**, **Your details**. |
 | `outreach.notice_period` | When you can join; shown in emails. |
 | `outreach.email`, `outreach.linkedin_url` | Contact details in the email sign-off. |
-| `outreach.resume_path` | The CV file attached to emails. |
+| `outreach.resume_path` | The CV file attached to emails. On the website: Settings, Setup, **Choose your CV**, which keeps a copy in the `cv` folder. |
 | `outreach.template_file` | The email wording file (`email_template.txt`). |
 | `outreach.resume_variants` | Other CVs, each with keywords; attached when a job mentions one. |
 | `outreach.follow_up_days` | Days after an email before a follow-up is due (6). |
