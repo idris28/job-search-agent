@@ -19,3 +19,6 @@ email_template*.txt
 cover_letter_template.txt
 general_email_template.txt
 !*.example.txt
+# graphify's own notes on where it is installed and run: folder paths on this computer
+graphify-out/.graphify_python
+graphify-out/.graphify_root
