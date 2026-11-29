@@ -164,6 +164,8 @@ def _template_info(file: str) -> dict:
     return {"file": file, "found": found, "text": p.read_text(encoding="utf-8") if found else ""}
 
 
+COUNTRY_NAMES = ("UAE", "Saudi Arabia", "Qatar", "India")  # the countries the search knows by name
+
 # The page is app.html with its stylesheet and scripts beside it. Only these names are served,
 # and each is read again on every request, so an edit shows on the next reload.
 STATIC = {"app.css": "text/css; charset=utf-8",
@@ -340,6 +342,7 @@ def serve(settings, cfg, port: int = 8765, *, config_path: str | None = None,
                          "text": template.read_text(encoding="utf-8") if template and template.is_file() else ""},
             "cover_template": _template_info(o.cover_letter_template_file),
             "general_template": _template_info(o.general_template_file),
+            "country_templates": [{"country": c, **_template_info(o.country_file(c))} for c in COUNTRY_NAMES if o.country_file(c)],
             "limits": {"sends_per_day": o.max_sends_per_day, "pause_seconds": o.send_pause_seconds,
                        "follow_up_days": o.follow_up_days, "tokens_per_run": c.matching.max_tokens_per_run,
                        "browser_minutes": c.matching.max_browser_minutes_per_run,
@@ -553,12 +556,22 @@ def serve(settings, cfg, port: int = 8765, *, config_path: str | None = None,
             cover, kind = body.get("kind") == "cover", body.get("kind")
             o = config().outreach
             file = {"cover": o.cover_letter_template_file, "general": o.general_template_file}.get(kind, o.template_file)
+            if kind == "country":
+                country = body.get("country")
+                if country not in COUNTRY_NAMES:
+                    raise ActionError("That country is not one of yours.")
+                file = o.country_file(country)
+                if file and body.get("remove"):
+                    Path(file).unlink(missing_ok=True)
+                    return {"message": f"The {country} template is removed. {country} jobs use the Email template again."}
             if not file:
                 raise ActionError("This template is switched off in config.yaml.")
             text = str(body.get("text") or "").strip()
             if not text:
                 raise ActionError("The template cannot be empty.")
             Path(file).write_text(text + "\n", encoding="utf-8")
+            if kind == "country":
+                return {"message": f"Template saved. New drafts for {body['country']} jobs will use it."}
             return {"message": "Template saved. New " + ("cover letters" if cover else "drafts") + " will use it."}
 
         if path == "/api/hr-contacts":

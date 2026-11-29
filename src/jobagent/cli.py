@@ -380,18 +380,23 @@ def cmd_email(args, settings):
     cfg = AgentConfig.load(args.config) if Path(args.config).exists() else AgentConfig()
     outreach = cfg.outreach
     template = outreach.template()
+    from .filters import _COUNTRIES, country_of
+
+    own = [f"{c}: {outreach.country_file(c)}" for c in _COUNTRIES if outreach.country_file(c) and outreach.template_for(c)[0] != outreach.template_file]
     if template:
         print(f"Email format: your template ({outreach.template_file}); "
               "web research and recruiter review are skipped")
     else:
         print("Email format: built-in"
               + (f" ({outreach.template_file} not found)" if outreach.template_file else ""))
-    from .filters import country_of
+    if own:
+        print("Jobs in these countries use their own template: " + "; ".join(own))
 
     # Research and review exist to shape the wording. With a template the wording is the
-    # candidate's own and fixed, so both would only add paid calls.
-    research_on = outreach.research and not args.no_research and not template
-    review_on = outreach.review and not args.no_review and not template
+    # candidate's own and fixed, so both would only add paid calls; they run only for a job that
+    # has no template.
+    research_on = outreach.research and not args.no_research
+    review_on = outreach.review and not args.no_review
     guidance_cache: dict[str, str | None] = {}
     # General applications differ only in the employer's name and country, so one written email
     # serves every address in the same country: the name is swapped in afterwards.
@@ -422,7 +427,11 @@ def cmd_email(args, settings):
                 posting = JobPosting(**{k: job[k] for k in (
                     "title", "company", "url", "location", "remote_type", "description")})
                 general = job["url"].startswith(GENERAL_URL)  # an HR address with no posting
-                job_template = outreach.general_template() if general else template
+                country = country_of(job["location"])
+                job_file, job_template = (outreach.general_template_file, outreach.general_template()) if general \
+                    else outreach.template_for(country)
+                if not general and job_template and job_file != outreach.template_file:
+                    print(f"  using the {country} template ({job_file})")
                 if general and not job_template:
                     print(f"  ! skipped: {outreach.general_template_file or 'general_template_file'} "
                           "is missing, and the job email format does not fit a general application")
@@ -436,8 +445,7 @@ def cmd_email(args, settings):
                         live = browser.of(board_browser.get(board["name"] if board else "", "")).fetch(job["url"], wait_ms=1500).text
                     except Exception as ex:  # noqa: BLE001
                         print(f"  ! could not open posting: {str(ex).splitlines()[0]}")
-                country = country_of(job["location"])
-                if research_on and not general and country not in guidance_cache:
+                if research_on and not general and not job_template and country not in guidance_cache:
                     print(f"  researching what recruiters in {country} look for...")
                     try:
                         guidance_cache[country] = llm.research_email_content(
@@ -470,7 +478,7 @@ def cmd_email(args, settings):
                     e = llm.recruiter_email(p["resume_text"], job_text, live, notes, outreach,
                                             template=job_template)
                 review = None
-                if review_on and not general:
+                if review_on and not general and not job_template:
                     for attempt in range(outreach.max_revisions + 1):
                         review = llm.review_email(e, job_text, p["resume_text"], country)
                         print(f"  recruiter review: {review.score}/10"

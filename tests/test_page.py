@@ -607,6 +607,33 @@ def test_linkedin_messages_are_written_shown_counted_and_copied(conn, open_site)
     assert site.sideways() <= 0 and site.refusals() == 0
 
 
+def test_a_country_gets_an_email_template_of_its_own(conn, open_site, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "email_template.txt").write_text("Dear [Hiring Team],\nUsual email.\n")
+    seed(conn, 1)
+    site = open_site()
+    page = site.page
+    site.show("settings")
+    card = page.locator('#page section:has(h2:text-is("Your templates"))')
+    expect(card.locator("#tplcountry option")).to_have_text(["UAE (none yet)", "Saudi Arabia (none yet)", "Qatar (none yet)", "India (none yet)"])
+    expect(card).to_contain_text("UAE jobs use the template above until you save one here, to email_template_uae.txt")
+    card.locator("#ctytpl").fill("Dear Hiring Team,\nTrust you are well.\n[Job Title] at [Company Name].")
+    card.locator('[data-act="save-ctytpl"]').click()
+    site.toast("Template saved. New drafts for UAE jobs will use it")
+    expect(card.locator("#tplcountry option").first).to_have_text("UAE")
+    expect(card).to_contain_text("Yours: UAE.")
+    assert (tmp_path / "email_template_uae.txt").read_text().startswith("Dear Hiring Team,\nTrust you are well.")
+    card.locator("#tplcountry").select_option("Qatar")
+    expect(card.locator("#ctytpl")).to_have_value("")
+    card.locator("#tplcountry").select_option("UAE")
+    expect(card.locator("#ctytpl")).to_have_value(re.compile("Trust you are well"))
+    card.locator('[data-act="remove-ctytpl"]').click()
+    site.confirm("Remove the UAE template?", "Remove")
+    site.toast("The UAE template is removed")
+    assert not (tmp_path / "email_template_uae.txt").exists()
+    assert site.sideways() <= 0 and site.refusals() == 0
+
+
 def test_hr_addresses_are_added_listed_and_can_be_deleted(conn, open_site):
     seed(conn, 2)
     site = open_site()

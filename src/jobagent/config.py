@@ -174,6 +174,10 @@ class OutreachPrefs(BaseModel):
     cover_letter_template_file: str = "cover_letter_template.txt"
     # The email for a general application: an HR address with no specific posting (`jsa add-contacts`).
     general_template_file: str = "general_email_template.txt"
+    # An email template for the jobs in one country, used in place of template_file when the file
+    # exists: {country} becomes the country's name in lower case with _ for spaces, such as
+    # email_template_uae.txt or email_template_saudi_arabia.txt. "" switches this off.
+    country_template_file: str = "email_template_{country}.txt"
 
     def resume_for(self, job_text: str) -> tuple[str, str]:
         """(name, path) of the CV to attach for a job: the first variant whose keyword the job
@@ -186,6 +190,19 @@ class OutreachPrefs(BaseModel):
 
     def template(self) -> str | None:
         return _read_template(self.template_file)
+
+    def country_file(self, country: str) -> str:
+        """The email template file for the jobs in one country ("" when switched off)."""
+        if not self.country_template_file or not country or country == "Remote":
+            return ""
+        return self.country_template_file.replace("{country}", re.sub(r"[^a-z0-9]+", "_", country.lower()).strip("_"))
+
+    def template_for(self, country: str) -> tuple[str, str | None]:
+        """(file, text) of the email template for a job in `country`: that country's own when it
+        exists, otherwise the usual one."""
+        own = self.country_file(country)
+        text = _read_template(own) if own else None
+        return (own, text) if text else (self.template_file, self.template())
 
     def cover_letter_template(self) -> str | None:
         return _read_template(self.cover_letter_template_file)

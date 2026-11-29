@@ -61,7 +61,12 @@ playwright install chromium           # the local browser: job boards, CV PDFs a
 
 cp .env.example .env                  # then fill in your keys
 cp config.example.yaml config.yaml    # then set your places, titles and sites
+cp email_template.example.txt email_template.txt                  # your email wording
+cp cover_letter_template.example.txt cover_letter_template.txt    # your cover letter
+cp general_email_template.example.txt general_email_template.txt  # emails to HR addresses
 ```
+
+Your own templates and settings stay on your computer: `.gitignore` keeps them out of the repository.
 
 Start PostgreSQL, one of these ways:
 
@@ -328,7 +333,9 @@ The drafts are saved with each job, and also written to `digests/emails-<date>.h
 browser; "Copy email" pastes into Gmail with formatting) and a Markdown copy.
 
 **Your own wording.** When `email_template.txt` is in the folder you run `jsa` from, step 3 fills in
-that template instead. Text in `[square brackets]` is replaced for each job: a label such as
+that template instead. A country can have its own: `email_template_uae.txt` is used for jobs in the
+UAE, `email_template_saudi_arabia.txt` for Saudi Arabia, and so on (`outreach.country_template_file`);
+on the website, Settings, **Your templates**, **Email**, "For the jobs in one country". Text in `[square brackets]` is replaced for each job: a label such as
 `[Job Title]`, or a short description such as `[the skills this job asks for that my resume backs]`.
 The job title and company come from the posting; your skills, experience and employers come from
 your resume, chosen to match the posting; when you can join comes from `outreach.notice_period`.
