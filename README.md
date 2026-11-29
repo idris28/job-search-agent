@@ -151,8 +151,10 @@ jsa backup                       # copy the database, and the code's history, in
 
 ## Configuring the search
 
-Everything lives in `config.yaml` (start from `config.example.yaml`). Most of it can also be changed
-on the website, under Settings: **Search and limits**, and **Sites** to switch a site on or off.
+Everything lives in `config.yaml` (start from `config.example.yaml`). Almost all of it can also be
+changed on the website, under Settings: **Search and limits**, **Sites**, **Your templates** and
+**Setup**. [WEBSITE_GUIDE.md](WEBSITE_GUIDE.md) lists which setting is where, and the few that
+need a file (keys, adding a new site, CV variants, prices).
 The page never rewrites `config.yaml`: what you change there is kept in `config.overrides.yaml`
 beside it and applies to terminal commands too. Delete that file to go back to `config.yaml` alone.
 

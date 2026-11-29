@@ -291,6 +291,8 @@ _SECTIONS = ("search", "matching", "outreach", "backup")
 # key: (group, kind, label, hint, lowest, highest). Kind is int, float, text, list or bool; a
 # trailing "?" means the box may be left empty (not set). The order here is the order on the page.
 EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
+    "search.roles": ("What to look for", "list", "Roles you are after",
+                     "For example: Senior Java Engineer, Backend Engineer. The scoring and the email research read them.", None, None),
     "search.include_title_keywords": ("What to look for", "list", "Title must contain one of",
                                       "Words or phrases, separated by commas. Empty keeps every title.", None, None),
     "search.exclude_title_keywords": ("What to look for", "list", "Title must not contain", "", None, None),
@@ -301,6 +303,10 @@ EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
     "search.min_salary_lpa": ("What to look for", "float?", "Lowest salary, in lakhs a year",
                               "Only jobs that state less are dropped. Empty means not set.", 0, None),
     "search.remote_ok": ("What to look for", "bool", "Keep remote jobs", "", None, None),
+    "search.exclude_industries": ("What to look for", "list", "Industries to avoid",
+                                  "For example: gambling, defence. The scoring marks a job in one of them down.", None, None),
+    "search.notes": ("What to look for", "longtext", "Notes for the scoring",
+                     "Anything else the scoring should weigh: relocation, visa, the kind of team or product you want.", None, None),
     "matching.shortlist_min_score": ("Scoring", "int", "Shortlist from score", "", 0, 100),
     "matching.notify_min_score": ("Scoring", "int", "Message me from score", "0 switches messages off.", 0, 100),
     "matching.max_jobs_to_score": ("Scoring", "int", "Most jobs scored in one search", "", 1, 5000),
@@ -315,6 +321,8 @@ EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
     "matching.reader_model": ("Scoring", "text", "Cheaper model for reading job-site pages",
                               "For example claude-haiku-5-5. It turns each page into a list of jobs; scoring keeps the "
                               "main model. Empty switches it off.", None, None),
+    "matching.concurrency": ("Scoring", "int", "Jobs scored at the same time",
+                             "Higher is faster; lower it if the AI provider reports too many requests.", 1, 16),
     "matching.batch_wait_minutes": ("Scoring", "int", "Longest wait for a batch, in minutes",
                                     "After that the next search picks the answers up.", 1, 1440),
     "matching.batch_scoring": ("Scoring", "bool", "Score the morning routine as a batch",
@@ -329,6 +337,18 @@ EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
                                "Reads only who wrote, when and the subject line of answers to your emails. Nothing in Gmail is changed.", None, None),
     "outreach.resume_path": ("Emails", "text", "CV to attach",
                              "The full path of the file attached to emails. Easier: Choose your CV under Setup.", None, None),
+    "outreach.resume_filename": ("Emails", "text", "Name for a CV written for one job",
+                                 "The file name of a CV made with Write a CV for this job, for example Alex_Morgan_Java_Engineer.pdf; "
+                                 "an email may mention it too. Empty: Your_Name_Resume.pdf. The CV you choose under Setup keeps its own name.", None, None),
+    "outreach.research": ("Emails", "bool", "Research what recruiters want",
+                          "Before writing the built-in email, look up what recruiters in that country reply to. Claude only; "
+                          "skipped when your own template is used.", None, None),
+    "outreach.max_searches": ("Emails", "int", "Web searches for that research", "For each country.", 1, 10),
+    "outreach.review": ("Emails", "bool", "Have each email reviewed",
+                        "The AI reads the built-in email as a busy recruiter would and rewrites it if it scores low. "
+                        "Skipped when your own template is used.", None, None),
+    "outreach.min_review_score": ("Emails", "int", "Rewrite below this review score", "Out of 10.", 1, 10),
+    "outreach.max_revisions": ("Emails", "int", "Most rewrites of one email", "", 0, 5),
     "outreach.notice_period": ("Emails", "text", "When you can join", "Used in emails, for example: immediately.", None, None),
     "outreach.email": ("Your details", "text", "Email", "In the sign-off of emails; your resume's when empty.", None, None),
     "outreach.linkedin_url": ("Your details", "text", "LinkedIn link", "", None, None),
@@ -337,6 +357,8 @@ EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
     "outreach.expected_salary": ("Your details", "text", "Expected salary", "", None, None),
     "backup.daily": ("Backups", "bool", "Back up after the morning routine", "", None, None),
     "backup.keep": ("Backups", "int", "Backups kept", "", 1, 365),
+    "backup.folder": ("Backups", "text", "Backup folder",
+                      "Where the copies go. A folder on another disk, or one your cloud drive copies, keeps them safe if this Mac is lost.", None, None),
 }
 
 
@@ -387,8 +409,11 @@ def _coerce(key: str, raw):
             if item and item.lower() not in (x.lower() for x in seen):
                 seen.append(item)
         return seen
-    if kind == "text":
-        return str(raw or "").strip()
+    if kind in ("text", "longtext"):
+        text = str(raw or "").strip()
+        if key == "backup.folder" and not text:
+            raise ConfigError(f"{label}: a folder is needed.")
+        return text
     if raw is None or str(raw).strip() == "":
         if optional:
             return None

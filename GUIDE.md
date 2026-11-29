@@ -236,7 +236,8 @@ by email.
 ## Settings you are most likely to change
 
 All in `config.yaml`. A number in brackets is what applies until you set your own. Most of them can
-also be changed on the website, under Settings, **Search and limits**. What you change there is kept
+also be changed on the website, under Settings, **Search and limits**; [WEBSITE_GUIDE.md](WEBSITE_GUIDE.md),
+"What you can change on the website, and what needs a file", lists exactly which. What you change there is kept
 in `config.overrides.yaml` beside `config.yaml`, which is never rewritten, and it applies to the
 commands here too.
 

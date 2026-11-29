@@ -292,11 +292,55 @@ morning routine as a batch at half price, and scoring ordinary searches as a bat
 | Your templates, **Email** | The three templates share one box; the buttons at its top right switch between them. **Email** is the wording used for every recruiter email. Text in [square brackets] is filled in for each job; everything else is sent as you wrote it. Click **Save template**. | Under it, **For the jobs in one country** holds an email of its own for one country: choose the country, paste or write the email, and click **Save the … template**. Jobs in that country then use it in place of the usual one (for example `email_template_uae.txt` for the UAE); **Remove it** goes back to the usual one.
 | Your templates, **General email** | Edit the email sent to HR addresses you added without a job posting. Click **Save template**. |
 | Your templates, **Cover letter** | Edit the letter used by **Write a cover letter**. It works like the email template: text in [square brackets] is filled in for each job. Click **Save template**. |
-| Search and limits | Change what is searched for and the limits: title words, places, the oldest posting, the lowest salary, the shortlist score, the AI and browser budgets, emails a day, the follow-up wait. Click **Save settings**. Your changes are kept in `config.overrides.yaml`; `config.yaml` itself is never rewritten. A value that differs from the file is marked **changed**, and **Go back to config.yaml** drops your changes. Under **Your details** are your email, LinkedIn link, phone and salary figures, which a job's panel offers for copying into a site's application form. Under Scoring are the AI budget in tokens and in US dollars, and the ways to spend less: **Cheaper model for a quick first check** and **Cheaper model for reading job-site pages** (for example `claude-haiku-5-5` in each), **Score the morning routine as a batch** and **Score ordinary searches as a batch too**. Under Emails is **Look in Gmail for replies**, which is off until you switch it on. |
+| Search and limits | Change what is searched for and the limits: title words, places, the oldest posting, the lowest salary, the shortlist score, the AI and browser budgets, emails a day, the follow-up wait. Click **Save settings**. Your changes are kept in `config.overrides.yaml`; `config.yaml` itself is never rewritten. A value that differs from the file is marked **changed**, and **Go back to config.yaml** drops your changes. Under **Your details** are your email, LinkedIn link, phone and salary figures, which a job's panel offers for copying into a site's application form. Under Scoring are the AI budget in tokens and in US dollars, and the ways to spend less: **Cheaper model for a quick first check** and **Cheaper model for reading job-site pages** (for example `claude-haiku-5-5` in each), **Score the morning routine as a batch** and **Score ordinary searches as a batch too**. Under Emails is **Look in Gmail for replies**, which is off until you switch it on. | The full list of fields is under "What you can change on the website, and what needs a file" below.
 | Sites | One switch per job site. A site that is off is skipped by every search. A switch takes effect at once. Type in **Find a site** to narrow the list. At the top, **Job boards, read with a browser** lists the boards that need one, each with a choice: the usual browser, **This Mac**, or **Browserbase**. Some boards refuse the browser on this Mac and accept Browserbase; choosing Browserbase only for those keeps its browser time for them. The **Browser for job sites** line under Setup says which boards are on Browserbase. A site whose last search **failed**, or that has listed **no jobs** in its last three searches or more, carries that mark; point at it to see why and when it last listed jobs. **Sites with a problem** shows only those, and **Switch these off** turns them all off at once, after asking. |
 | Save a job from your browser | The **Save to Job Search** button, to drag to your browser's bookmarks bar once. "Finding jobs" above says how it is used. |
 | Backups | **Back up now** copies the whole database into the `backups` folder. The morning routine also makes one each day, and the newest 7 are kept. The card shows when the last one was made. Bringing a backup back is done from the terminal; `jsa backup` prints the command, and [GUIDE.md](GUIDE.md) has it. |
 | Close the program | **Stop Job Search**. |
+
+## What you can change on the website, and what needs a file
+
+Everything below is changed on the website and takes effect at once; nothing has to be typed in a
+terminal. What you change under **Search and limits** is kept in `config.overrides.yaml`, beside
+`config.yaml`, which is never rewritten. **Go back to config.yaml** drops those changes.
+
+**Settings, Search and limits.** One field per setting, in five groups. The name in brackets is
+the same setting in `config.yaml`.
+
+| Group | Settings |
+|---|---|
+| What to look for | Roles you are after (`search.roles`), Title must contain one of (`search.include_title_keywords`), Title must not contain (`search.exclude_title_keywords`), Leave out companies named (`search.exclude_company_keywords`), Places (`search.locations`), Oldest posting, in days (`search.max_age_days`), Lowest salary, in lakhs a year (`search.min_salary_lpa`), Keep remote jobs (`search.remote_ok`), Industries to avoid (`search.exclude_industries`), Notes for the scoring (`search.notes`) |
+| Scoring | Shortlist from score (`matching.shortlist_min_score`), Message me from score (`matching.notify_min_score`), Most jobs scored in one search (`matching.max_jobs_to_score`), AI budget for one search, in tokens (`matching.max_tokens_per_run`), AI budget for one search, in US dollars (`matching.max_cost_per_run`), Browser time for one search, in minutes (`matching.max_browser_minutes_per_run`), Cheaper model for a quick first check (`matching.prescreen_model`), Cheaper model for reading job-site pages (`matching.reader_model`), Jobs scored at the same time (`matching.concurrency`), Longest wait for a batch, in minutes (`matching.batch_wait_minutes`), Score the morning routine as a batch (`matching.batch_scoring`), Score ordinary searches as a batch too (`matching.batch_searches`) |
+| Emails | Emails a day (`outreach.max_sends_per_day`), Seconds between emails (`outreach.send_pause_seconds`), Follow up after, in days (`outreach.follow_up_days`), Look in Gmail for replies (`outreach.check_replies`), CV to attach (`outreach.resume_path`), Name for a CV written for one job (`outreach.resume_filename`), Research what recruiters want (`outreach.research`), Web searches for that research (`outreach.max_searches`), Have each email reviewed (`outreach.review`), Rewrite below this review score (`outreach.min_review_score`), Most rewrites of one email (`outreach.max_revisions`), When you can join (`outreach.notice_period`) |
+| Your details | Email (`outreach.email`), LinkedIn link (`outreach.linkedin_url`), Phone (`outreach.phone`), Current salary (`outreach.current_salary`), Expected salary (`outreach.expected_salary`) |
+| Backups | Back up after the morning routine (`backup.daily`), Backups kept (`backup.keep`), Backup folder (`backup.folder`) |
+
+**Elsewhere on the website.**
+
+| What | Where |
+|---|---|
+| The CV your emails carry | Settings, Setup, **CV to attach**, **Choose your CV** |
+| The resume jobs are scored against | Settings, Setup, **Resume**, **Import a newer one** |
+| Each job site on or off, and the browser a job board is read with | Settings, **Sites** |
+| The wording of your email, your cover letter and your email to HR addresses | Settings, **Your templates** |
+| An email of its own for the jobs in one country | Settings, **Your templates**, **Email**, "For the jobs in one country" |
+| The time of the morning routine, or switching it off | Settings, **Every morning** |
+| The look, light or dark | the bottom of the menu |
+
+**Only in a file.** These are rarely changed, or hold keys and passwords that the website never
+shows:
+
+| What | Where |
+|---|---|
+| The AI model and provider, and every key and password: Claude or OpenAI, Browserbase, Gmail, Telegram | `.env` |
+| The usual browser for job boards (`JOBAGENT_BROWSER`), and the names the website answers to for your phone (`JOBAGENT_WEB_HOSTS`) | `.env` |
+| Adding a new job site or company, or removing one | `sources` in `config.yaml` |
+| Other CVs picked by keyword (`outreach.resume_variants`) | `config.yaml` |
+| Your own prices for an AI model (`matching.prices`) | `config.yaml` |
+| The names of the template files, and the folder for CVs written for one job | `outreach` in `config.yaml` |
+
+After changing `.env`, restart Job Search (Settings, **Stop Job Search**, then open it again).
+A change to `config.yaml` applies to the next task without a restart.
 
 ## Shortcuts
 
