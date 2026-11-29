@@ -113,6 +113,10 @@ const A = {
     $$("[data-act=tpl-show]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.to === S.tpl))); },
   "save-tpl": async () => { try { toast((await api("/api/template", { text: $("#tpl").value })).message); } catch (e) { fail(e); } },
   "save-ctpl": async () => { try { toast((await api("/api/template", { kind: "cover", text: $("#ctpl").value })).message); } catch (e) { fail(e); } },
+  "save-ctytpl": async () => { try { const r = await api("/api/template", { kind: "country", country: S.tplCountry, text: $("#ctytpl").value });
+    toast(r.message); S.settings = null; S.tpl = "tpl"; loadPage(); } catch (e) { fail(e); } },
+  "remove-ctytpl": async () => { if (!await ask(`Remove the ${S.tplCountry} template?`, `The file is deleted, and ${S.tplCountry} jobs use the Email template again.`, "Remove")) return;
+    try { toast((await api("/api/template", { kind: "country", country: S.tplCountry, remove: true })).message); S.settings = null; loadPage(); } catch (e) { fail(e); } },
   "save-gtpl": async () => { try { toast((await api("/api/template", { kind: "general", text: $("#gtpl").value })).message); } catch (e) { fail(e); } },
   hr: () => { if ($("#adddlg").open) $("#adddlg").close(); $("#hrresult").innerHTML = ""; $("#hrdlg").showModal(); $("#hrtext").focus(); },
   "close-hr": () => $("#hrdlg").close(),
@@ -207,6 +211,7 @@ document.addEventListener("change", e => {
   }).catch(e => { el.value = (S.cfg.sites.find(x => x.name === el.dataset.browser) || {}).browser || ""; fail(e); });
   if (el.dataset.cfg && el.type === "checkbox") S.formDirty = true;
   if (id === "setstatus" && el.value) change("/api/status", { job_id: S.sel, status: el.value });
+  if (id === "tplcountry") { S.tplCountry = el.value; return renderPage(); }
   if (id === "addpicfile" && el.files.length) { readPictures(el.files); el.value = ""; return; }
   if (id === "resumefile" && el.files[0]) { const f = el.files[0];
     startTask({ action: "profile", raw: { body: f, headers: { "X-Filename": encodeURIComponent(f.name) } } }); el.value = ""; }

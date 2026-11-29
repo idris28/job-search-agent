@@ -110,7 +110,8 @@ function renderPage() {
       <p style="margin:16px 0 0"><button class="btn" data-act="dedupe">Merge ${plural(dupes, "duplicate", "duplicates")}</button></p>` : ""}</section>
     <section class="card pad span2">${cardHead("Your templates", `<span class="seg" role="group" aria-label="Which template">${tpls.map(([id, , label]) => `<button data-act="tpl-show" data-to="${id}" aria-pressed="${S.tpl === id}">${label}</button>`).join("")}</span>`)}
       ${tpls.map(([id, act, label, t, on, off]) => `<div data-pane="${id}"${S.tpl === id ? "" : " hidden"}><p class="sub" style="margin-top:0">${t && t.file ? `${on} Saved to ${esc(t.file)}.` : off}</p>
-        ${t && t.file ? `<textarea class="field tplbox" id="${id}" aria-label="${label} template" spellcheck="false">${esc(t.text)}</textarea><button class="btn" data-act="${act}">Save template</button>` : ""}</div>`).join("")}</section>
+        ${t && t.file ? `<textarea class="field tplbox" id="${id}" aria-label="${label} template" spellcheck="false">${esc(t.text)}</textarea><button class="btn" data-act="${act}">Save template</button>` : ""}
+        ${id === "tpl" && (g.country_templates || []).length ? countryTemplates(g.country_templates) : ""}</div>`).join("")}</section>
     <section class="card pad span2">${cardHead("Search and limits")}${C.unavailable ? `<p class="sub" style="margin:0">${esc(C.unavailable)}</p>` : `
       <p class="sub">What you change here is kept in <b>${esc(C.overrides_file)}</b>; <b>${esc(C.file)}</b> itself is never rewritten. ${changedFields ? `${plural(changedFields, "setting differs", "settings differ")} from it.` : ""}</p>
       ${[...new Set(C.fields.map(f => f.group))].map(name => `<h3 class="grp">${esc(name)}</h3><div class="form">${C.fields.filter(f => f.group === name).map(cfgField).join("")}</div>`).join("")}
@@ -134,6 +135,16 @@ function renderPage() {
     <section class="card pad">${cardHead("Close the program")}<p class="sub">The page keeps working in the background after you close this tab. Stop it here; open Job Search again to bring it back.</p>
       <button class="btn danger" data-act="quit">${ic("power")}Stop Job Search</button></section>
   </div>`;
+}
+function countryTemplates(list) {  // an email of its own for the jobs in one country, in place of the one above
+  const c = list.find(x => x.country === S.tplCountry) || list.find(x => x.found) || list[0];
+  S.tplCountry = c.country;
+  return `<h3 class="grp" style="margin-top:24px">For the jobs in one country</h3>
+    <p class="sub">A country with its own template uses it in place of the one above. ${list.filter(x => x.found).length ? `Yours: ${list.filter(x => x.found).map(x => esc(x.country)).join(", ")}.` : "None yet."}</p>
+    <div class="acts" style="margin:0 0 12px"><select id="tplcountry" aria-label="Country">${list.map(x => `<option value="${esc(x.country)}"${x.country === c.country ? " selected" : ""}>${esc(x.country)}${x.found ? "" : " (none yet)"}</option>`).join("")}</select>
+      <span class="faint">${c.found ? `Saved to ${esc(c.file)}` : `${esc(c.country)} jobs use the template above until you save one here, to ${esc(c.file)}`}</span></div>
+    <textarea class="field tplbox" id="ctytpl" aria-label="${esc(c.country)} email template" spellcheck="false" placeholder="Paste or write the email for ${esc(c.country)} jobs, with [square brackets] for what changes per job">${esc(c.text)}</textarea>
+    <div class="acts" style="margin-top:4px"><button class="btn" data-act="save-ctytpl">Save the ${esc(c.country)} template</button>${c.found ? `<button class="btn ghost" data-act="remove-ctytpl">Remove it</button>` : ""}</div>`;
 }
 function runsTable(runs) {
   if (!runs.length) return `<p class="sub" style="margin:0">None yet</p>`;

@@ -12,3 +12,9 @@ resumes/
 config.overrides.yaml
 # Old copies of your own settings
 config.yaml.*
+# Your own templates: they hold your wording and details, so they stay on this computer.
+# The *.example.txt copies are the starting points.
+email_template*.txt
+cover_letter_template.txt
+general_email_template.txt
+!*.example.txt
