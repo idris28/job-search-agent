@@ -177,3 +177,32 @@ def test_a_job_board_can_name_the_browser_it_is_read_with(conn, cfg_file):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_the_settings_added_later_are_on_the_page_and_saved(tmp_path):
+    f = tmp_path / "config.yaml"
+    f.write_text("search: {roles: [Java Engineer]}\noutreach: {review: true}\n")
+    server = serve(str(f))
+    try:
+        fields = {x["key"]: x for x in call(server, "/api/config")[1]["fields"]}
+        for key in ("search.roles", "search.exclude_industries", "search.notes", "matching.concurrency", "outreach.resume_filename",
+                    "outreach.research", "outreach.max_searches", "outreach.review", "outreach.min_review_score",
+                    "outreach.max_revisions", "backup.folder"):
+            assert key in fields, key
+        assert fields["search.notes"]["kind"] == "longtext" and fields["search.roles"]["value"] == ["Java Engineer"]
+        code, r = call(server, "/api/config", {"values": {
+            "search.roles": "Java Engineer, Backend Engineer", "search.exclude_industries": "gambling",
+            "search.notes": "Open to relocating to the UAE.\nNo night shifts.", "matching.concurrency": "2",
+            "outreach.review": False, "outreach.min_review_score": "9", "backup.folder": "/Volumes/Spare/backups"}})
+        assert code == 200, r
+        cfg = AgentConfig.load(f)
+        assert cfg.search.roles == ["Java Engineer", "Backend Engineer"] and cfg.search.exclude_industries == ["gambling"]
+        assert cfg.search.notes == "Open to relocating to the UAE.\nNo night shifts." and cfg.matching.concurrency == 2
+        assert cfg.outreach.review is False and cfg.outreach.min_review_score == 9 and cfg.backup.folder == "/Volumes/Spare/backups"
+        for values, said in (({"matching.concurrency": "40"}, "Jobs scored at the same time"), ({"outreach.min_review_score": "11"}, "Rewrite below"),
+                             ({"backup.folder": " "}, "a folder is needed")):
+            code, r = call(server, "/api/config", {"values": values})
+            assert code == 400 and said in r["error"], r
+    finally:
+        server.shutdown()
+        server.server_close()

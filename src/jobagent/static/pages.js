@@ -75,9 +75,9 @@ function renderPage() {
     const mark = f.changed ? `<em class="chg" title="${esc(C.file)} has: ${esc(was === null || was === "" ? "nothing" : was)}">changed</em>` : "";
     if (f.kind === "bool") return `<div class="fld swf"><label class="sw"><input type="checkbox" id="${id}" data-cfg="${f.key}"${f.value ? " checked" : ""}><span>${esc(f.label)}</span>${mark}</label>${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</div>`;
     const val = f.kind === "list" ? (f.value || []).join(", ") : f.value ?? "";
-    const box = f.kind === "list" ? `<textarea class="field short" id="${id}" data-cfg="${f.key}" spellcheck="false">${esc(val)}</textarea>`
+    const box = f.kind === "list" || f.kind === "longtext" ? `<textarea class="field short" id="${id}" data-cfg="${f.key}" spellcheck="${f.kind === "longtext"}">${esc(val)}</textarea>`
       : `<input class="field" id="${id}" data-cfg="${f.key}"${f.kind === "text" ? "" : ' inputmode="decimal"'} autocomplete="off" value="${esc(val)}">`;
-    return `<div class="fld${f.kind === "list" ? " wide" : ""}"><label for="${id}">${esc(f.label)}${mark}</label>${box}${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</div>`;
+    return `<div class="fld${f.kind === "list" || f.kind === "longtext" ? " wide" : ""}"><label for="${id}">${esc(f.label)}${mark}</label>${box}${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</div>`;
   };
   const row = (ok, name, text, extra = "") => `<div class="check"><i class="sdot ${ok === true ? "c-green" : ok === null ? "c-aside" : "c-red"}"></i><b>${name}</b><span>${text} ${extra}</span></div>`;
   const dupes = g.duplicates.reduce((n, x) => n + x.drop.length, 0);

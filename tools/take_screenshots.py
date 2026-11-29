@@ -360,7 +360,8 @@ with sync_playwright() as pw:
 
     def tidy_paths():  # the demo copy lives in a long temporary folder: show a plain one instead
         page.evaluate("""(prefix) => { const w = document.createTreeWalker(document.querySelector('#page'), NodeFilter.SHOW_TEXT); let n;
-            while ((n = w.nextNode())) if (n.nodeValue.includes(prefix)) n.nodeValue = n.nodeValue.split(prefix).join('/Users/you/job-search-agent'); }""", str(HERE))
+            while ((n = w.nextNode())) if (n.nodeValue.includes(prefix)) n.nodeValue = n.nodeValue.split(prefix).join('/Users/you/job-search-agent');
+            document.querySelectorAll('#page input, #page textarea').forEach(f => { if (f.value.includes(prefix)) f.value = f.value.split(prefix).join('/Users/you/job-search-agent'); }); }""", str(HERE))
 
     def top():
         page.evaluate("window.scrollTo(0, 0)")
