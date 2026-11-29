@@ -634,6 +634,25 @@ def test_a_country_gets_an_email_template_of_its_own(conn, open_site, tmp_path, 
     assert site.sideways() <= 0 and site.refusals() == 0
 
 
+def test_the_cv_to_attach_is_chosen_under_setup(conn, open_site, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    seed(conn, 1)
+    site = open_site()
+    page = site.page
+    site.show("settings")
+    line = page.locator('.check:has(b:text-is("CV to attach"))')
+    expect(line).to_contain_text("None chosen yet, so emails cannot be sent")
+    line.locator('[data-act="cv-file"]').click()
+    page.locator("#cvfile").set_input_files({"name": "Alex_Morgan_CV.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 made-up CV"})
+    site.toast("Emails will carry Alex_Morgan_CV.pdf")
+    expect(line).to_contain_text(str((tmp_path / "cv" / "Alex_Morgan_CV.pdf").resolve()))
+    expect(line.locator('[data-act="cv-file"]')).to_have_text("Choose another")
+    expect(page.locator('[data-cfg="outreach.resume_path"]')).to_have_value(str((tmp_path / "cv" / "Alex_Morgan_CV.pdf").resolve()))
+    page.locator("#cvfile").set_input_files({"name": "notes.txt", "mimeType": "text/plain", "buffer": b"hello"})
+    site.toast("Choose a PDF or a Word file", bad=True)
+    assert site.sideways() <= 0 and site.refusals() == 1  # the refused file is the one 400
+
+
 def test_hr_addresses_are_added_listed_and_can_be_deleted(conn, open_site):
     seed(conn, 2)
     site = open_site()

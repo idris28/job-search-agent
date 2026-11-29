@@ -327,6 +327,8 @@ EDITABLE: dict[str, tuple[str, str, str, str, float | None, float | None]] = {
     "outreach.follow_up_days": ("Emails", "int", "Follow up after, in days", "", 1, 90),
     "outreach.check_replies": ("Emails", "bool", "Look in Gmail for replies",
                                "Reads only who wrote, when and the subject line of answers to your emails. Nothing in Gmail is changed.", None, None),
+    "outreach.resume_path": ("Emails", "text", "CV to attach",
+                             "The full path of the file attached to emails. Easier: Choose your CV under Setup.", None, None),
     "outreach.notice_period": ("Emails", "text", "When you can join", "Used in emails, for example: immediately.", None, None),
     "outreach.email": ("Your details", "text", "Email", "In the sign-off of emails; your resume's when empty.", None, None),
     "outreach.linkedin_url": ("Your details", "text", "LinkedIn link", "", None, None),

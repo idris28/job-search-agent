@@ -9,6 +9,7 @@ digests/
 .DS_Store
 backups/
 resumes/
+cv/
 config.overrides.yaml
 # Old copies of your own settings
 config.yaml.*

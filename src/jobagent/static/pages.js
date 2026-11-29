@@ -96,7 +96,8 @@ function renderPage() {
         : g.browser.hosted.length === g.browser.boards ? "Browserbase"
         : `Browserbase for ${esc(g.browser.hosted.join(", "))}; this Mac for the rest`)}
       ${row(g.gmail.ready, "Gmail", g.gmail.ready ? `Sends from ${esc(g.gmail.address)}` : "Add GMAIL_ADDRESS and GMAIL_APP_PASSWORD to .env to send from this page")}
-      ${row(g.cv.found, "CV to attach", g.cv.found ? esc(g.cv.path) : g.cv.path ? `Not found: ${esc(g.cv.path)}` : "Set outreach.resume_path in config.yaml")}
+      ${row(g.cv.found, "CV to attach", g.cv.found ? esc(g.cv.path) : g.cv.path ? `Not found: ${esc(g.cv.path)}` : "None chosen yet, so emails cannot be sent",
+        `<button class="btn sm" data-act="cv-file">${ic("upload")}${g.cv.found ? "Choose another" : "Choose your CV"}</button>`)}
       ${row(g.phone.length ? true : null, "From your phone", g.phone.length ? `Open ${g.phone.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`).join(" or ")} on a device signed in to your Tailscale` : "Not set up. PHONE_GUIDE.md in the project folder says how")}
       ${row(g.telegram ? true : null, "Phone notifications", g.telegram ? "Telegram is set up" : g.gmail.ready ? "Strong matches are emailed to you. Add Telegram keys to .env for phone alerts." : "Not set up", `<button class="btn sm" data-act="notify-test">${ic("bell")}Send a test</button>`)}
     </section>
