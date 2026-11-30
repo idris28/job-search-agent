@@ -20,17 +20,12 @@ templates. These stay on your Mac, because `.gitignore` names them:
 
 Your database itself is not a file in the project, so it is never sent either.
 
-## Step 1. Make the repository private
+## Step 1. Choose private or public
 
-Make it **private**: only you can see it. The files themselves hold no personal details: the
-tests and examples use a made-up person, and old copies of your settings (`config.yaml.*`) are
-ignored. The project's history, though, still holds a few from its early days (your name in old
-tests, your Gmail address and LinkedIn link in an old copy of your settings). In a private
-repository nobody else sees them. Before ever making it public, they must be taken out of the
-history too.
-
-GitHub also shows the email address of each commit's author. In a private repository only you
-see it.
+Private or public is your choice. Neither the files nor the history hold personal details: the
+tests and examples use a made-up person, your own settings, templates and CV are ignored, and each
+commit shows your name with GitHub's private address in place of your email. A public repository
+does show your name on every commit, so anyone who looks you up can see it.
 
 ## Step 2. Check that git is ready
 
